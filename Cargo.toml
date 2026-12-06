@@ -1,0 +1,43 @@
+[package]
+name = "mgt2-editor-gui"
+version = "1.0.0-rc.2"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "Unofficial, fan-made save editor for MGT2 (no game assets included)"
+default-run = "mgt2-editor"
+
+[lib]
+name = "mgt2_editor_gui"
+path = "src/lib.rs"
+
+# Lite: plain black-and-white, numbers only
+[[bin]]
+name = "mgt2-lite"
+path = "src/bin/mgt2-lite.rs"
+
+# Standard: full editing, themes, staff, achievements, presets
+[[bin]]
+name = "mgt2-editor"
+path = "src/bin/mgt2-editor.rs"
+
+# Creator: Standard + picture tools (needs the optional `pics` feature)
+[[bin]]
+name = "mgt2-creator"
+path = "src/bin/mgt2-creator.rs"
+required-features = ["pics"]
+
+[features]
+default = []
+pics = ["dep:image"]
+
+[dependencies]
+anyhow = "1"
+eframe = "0.29"
+rfd = "0.15"
+serde_json = { version = "1", features = ["preserve_order"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp", "gif"], optional = true }
+
+[profile.release]
+strip = true
+opt-level = 3
+lto = "thin"
