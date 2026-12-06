@@ -73,7 +73,7 @@ for you (it asks on first start). Picture folder (Creator): `<library>/steamapps
 
 ## License
 
-GPL-3.0-or-later. See `LICENSE`. Copyright (C) <2026> <@ArghFx> and contributors.
+GPL-3.0-or-later. See `LICENSE`. Copyright (C) 2026 ArghFx and contributors.
 This program comes with ABSOLUTELY NO WARRANTY.
 
 ## Security
