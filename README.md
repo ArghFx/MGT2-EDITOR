@@ -71,16 +71,6 @@ for you (it asks on first start). Picture folder (Creator): `<library>/steamapps
 - The game can stay open while you edit, but reload the save in the game afterwards.
 - Steam Cloud may overwrite edited saves; the game's file verification or an update may undo picture changes.
 
-## Local label pack (optional, never committed)
-
-By default achievements and perks have our own plain descriptions. If you want different names on your
-own machine, create `labels.local.txt` in the editor's data folder:
-
-    ach.0 = ...
-    perk.14 = ...
-
-That file is in `.gitignore` and must not be committed or shared.
-
 ## License
 
 GPL-3.0-or-later. See `LICENSE`. Copyright (C) <2026> <ArghFx> and contributors.
