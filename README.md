@@ -50,7 +50,7 @@ Build them (Rust 1.75+):
 
 `cargo run --release` starts the Standard edition. Pass a save file as an argument to open it directly.
 Only the Creator edition pulls in the image library, so Lite and Standard stay small.
-
+## Precompiled packages are under releases tab. (for those who hate compiling)
 ## What it can do
 
 Pages and tabs slide sideways when the window is too narrow, so nothing is ever cut off.
