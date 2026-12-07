@@ -1,12 +1,15 @@
-# Starter workflow (untested): builds all three editions on Linux, Windows and macOS.
+# Builds all three editions on Linux, Windows and macOS.
 name: build
+
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   build:
     strategy:
@@ -16,12 +19,27 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-        with: persist-credentials: false
-       - uses: dtolnay/rust-toolchain@stable
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@stable
+
       - name: Linux packages
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libgl1-mesa-dev
-      - run: cargo build --release --features pics
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libxkbcommon-dev \
+            libwayland-dev \
+            libx11-dev \
+            libxcb-render0-dev \
+            libxcb-shape0-dev \
+            libxcb-xfixes0-dev \
+            libgl1-mesa-dev
+
+      - name: Build release binaries
+        run: cargo build --release --features pics
+
       - uses: actions/upload-artifact@v4
         with:
           name: mgt2-${{ runner.os }}
