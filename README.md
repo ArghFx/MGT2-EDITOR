@@ -95,6 +95,9 @@ for you (it asks on first start). Picture folder (Creator): `<library>/steamapps
 - The game can stay open while you edit, but reload the save in the game afterwards.
 - Steam Cloud may overwrite edited saves; the game's file verification or an update may undo picture changes.
 
+## Install guide
+You can find the install guide on the [How to start](https://github.com/ArghFx/MGT2-EDITOR/wiki/How-to-start%3F) page.
+
 ## License
 
 GPL-3.0-or-later. See `LICENSE`. Copyright (C) 2026 ArghFx and contributors.
