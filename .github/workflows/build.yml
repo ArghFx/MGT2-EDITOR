@@ -18,9 +18,13 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+      - name: Checkout
+        shell: bash
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "${{ github.server_url }}/${{ github.repository }}.git"
+          git fetch --depth=1 origin "${{ github.sha }}"
+          git checkout --detach FETCH_HEAD
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -38,7 +42,10 @@ jobs:
             libgl1-mesa-dev
 
       - name: Build release binaries
-        run: cargo build --release --features pics
+        run: |
+          cargo build --release --bin mgt2-lite
+          cargo build --release --bin mgt2-editor
+          cargo build --release --features pics --bin mgt2-creator
 
       - uses: actions/upload-artifact@v4
         with:
