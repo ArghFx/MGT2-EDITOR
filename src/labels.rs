@@ -34,10 +34,6 @@ impl Labels {
         Labels { map }
     }
 
-    pub fn len(&self) -> usize {
-        self.map.len()
-    }
-
     fn get(&self, key: &str) -> Option<&str> {
         self.map.get(key).map(|s| s.as_str())
     }

@@ -33,7 +33,7 @@ pub static PALETTES: [Palette; 11] = [
     Palette { name: "Solarized Dark", dark: true, bg: c(0, 43, 54), panel: c(7, 54, 66), widget: c(18, 72, 86), hover: c(34, 96, 112), text: c(147, 161, 161), accent: c(38, 139, 210), accent2: c(181, 137, 0), good: c(133, 153, 0), bad: c(220, 50, 47) },
     Palette { name: "Catppuccin Mocha", dark: true, bg: c(24, 24, 37), panel: c(30, 30, 46), widget: c(49, 50, 68), hover: c(69, 71, 90), text: c(205, 214, 244), accent: c(203, 166, 247), accent2: c(250, 179, 135), good: c(166, 227, 161), bad: c(243, 139, 168) },
     Palette { name: "Tokyo Night", dark: true, bg: c(22, 22, 30), panel: c(26, 27, 38), widget: c(41, 46, 66), hover: c(59, 66, 97), text: c(192, 202, 245), accent: c(122, 162, 247), accent2: c(224, 175, 104), good: c(158, 206, 106), bad: c(247, 118, 142) },
-    Palette { name: "Plain", dark: false, bg: c(255, 255, 255), panel: c(255, 255, 255), widget: c(238, 238, 238), hover: c(222, 222, 222), text: c(0, 0, 0), accent: c(0, 0, 0), accent2: c(70, 70, 70), good: c(0, 0, 0), bad: c(0, 0, 0) },
+    Palette { name: "Plain", dark: true, bg: c(0, 0, 0), panel: c(0, 0, 0), widget: c(28, 28, 28), hover: c(60, 60, 60), text: c(255, 255, 255), accent: c(255, 255, 255), accent2: c(170, 170, 170), good: c(255, 255, 255), bad: c(255, 255, 255) },
 ];
 
 pub fn find(name: &str) -> &'static Palette {

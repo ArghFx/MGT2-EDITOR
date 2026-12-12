@@ -5,7 +5,6 @@
                            |
                            |
 ,-------------------,------|------,-------------------,
-
 |                   |             |                   |
 |                   '-------------'                   |
 |                                                     |
@@ -21,6 +20,7 @@
 |                                                     |
 '-----------------------------------------------------'
 ```
+# MGT2 Save Editor (uno
 # MGT2 Save Editor (unofficial, fan-made)
 
 A free, open-source editor for the save files of **Mad Games Tycoon 2** (MGT2), made by a fan.
@@ -50,7 +50,6 @@ Build them (Rust 1.75+):
 
 `cargo run --release` starts the Standard edition. Pass a save file as an argument to open it directly.
 Only the Creator edition pulls in the image library, so Lite and Standard stay small.
-## Precompiled packages are under [releases](https://github.com/ArghFx/MGT2-EDITOR/releases) tab. (for those who hate compiling)
 
 ## What it can do
 
@@ -95,8 +94,39 @@ for you (it asks on first start). Picture folder (Creator): `<library>/steamapps
 - The game can stay open while you edit, but reload the save in the game afterwards.
 - Steam Cloud may overwrite edited saves; the game's file verification or an update may undo picture changes.
 
+
 ## Install guide
 You can find the install guide on the [How to start](https://github.com/ArghFx/MGT2-EDITOR/wiki/How-to-start%3F) page.
+
+
+## Picture packs (Creator)
+
+- **Save my changed pictures as a pack** writes every picture you changed into one `.mgtpack` file.
+- **Apply a pack** puts them all back in one go - handy after a game update or a file check resets the
+  pictures, or to share a look with friends (only share pictures you have the right to share).
+- Packs use our own tiny format, not zip. Every picture is decoded and re-drawn into a clean PNG;
+  anything that fails the checks is copied to the **Shame Corner** quarantine folder and never opened.
+
+## Project layout
+
+    src/app.rs        window, state, top bar and the update loop
+    src/views/        one file per tab (company, rules, people, achievements, advanced, backups, help)
+    src/pics/         Creator picture tools (catalog, ops, packs, view) - only built with --features pics
+    src/save.rs       save model, backups, safe writes, NaN/Infinity handling
+    src/prefs.rs      saved preferences
+    src/data.rs       slot numbers and what values mean (no game text)
+
+See CODING_ETIQUETTE.md before contributing.
+
+## Local label pack (optional, never committed)
+
+By default achievements and perks have our own plain descriptions. If you want different names on your
+own machine, create `labels.local.txt` in the editor's data folder:
+
+    ach.0 = ...
+    perk.14 = ...
+
+That file is in `.gitignore` and must not be committed or shared.
 
 ## License
 

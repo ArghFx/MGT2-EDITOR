@@ -10,7 +10,8 @@
 8. Picture tools overwrite files in the game's own folder. For example, changing a company logo changes it for every save that uses that logo. This is entirely at your own risk; the editor keeps a copy of each original picture (unless you turn backups off) so you can put it back.
 9. Changes to game files can be undone by game updates or by your game store's file-verification feature, and may stop working after an update. Changes to saves may stop working after an update too.
 10. Presets and other files shared by other people are made by them, not by us. Only load files from people you trust. To share an exact game, share the .sav save file you already have.
-11. You are responsible for following the game's own terms of use and those of your game store or platform.
-12. All names and trademarks belong to their respective owners and are used only to describe what this app works with.
-13. If the game's developer, publisher or any rights holder has a concern about this project, please leave a comment on the project's page and it will be addressed.
-14. This app is licensed under the GNU General Public License, version 3 or later, and comes with no warranty, as set out in that license.
+11. Picture packs contain pictures chosen by whoever made them. Only share pictures you have the right to share, and only load packs from people you trust. The editor re-draws every picture in a pack into a clean image and refuses anything else, but it cannot judge what the pictures show.
+12. You are responsible for following the game's own terms of use and those of your game store or platform.
+13. All names and trademarks belong to their respective owners and are used only to describe what this app works with.
+14. If the game's developer, publisher or any rights holder has a concern about this project, please leave a comment on the project's page and it will be addressed.
+15. This app is licensed under the GNU General Public License, version 3 or later, and comes with no warranty, as set out in that license.

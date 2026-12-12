@@ -10,10 +10,12 @@ mod data;
 mod labels;
 mod paths;
 mod pics;
+mod prefs;
 mod preset;
 mod save;
 mod terms;
 mod theme;
+mod views;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Edition {

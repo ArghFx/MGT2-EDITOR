@@ -2,6 +2,7 @@
 //! Save-file model, backups and diffing.
 
 use anyhow::{anyhow, Context, Result};
+use std::borrow::Cow;
 use serde_json::Value;
 use std::{
     fs,
@@ -29,7 +30,7 @@ pub fn read_capped(path: &Path, max: u64) -> Result<String> {
     Ok(s)
 }
 
-fn read_bytes_capped(path: &Path, max: u64) -> Result<Vec<u8>> {
+pub(crate) fn read_bytes_capped(path: &Path, max: u64) -> Result<Vec<u8>> {
     use std::io::Read;
     let f = fs::File::open(path).with_context(|| format!("opening {}", path.display()))?;
     let mut v = Vec::new();
@@ -66,7 +67,8 @@ pub struct Save {
 
 impl Save {
     pub fn parse(text: &str) -> Result<Value> {
-        let root: Value = serde_json::from_str(text.trim_start_matches('\u{feff}'))
+        let masked = mask_non_finite(text.trim_start_matches('\u{feff}'));
+        let root: Value = serde_json::from_str(&masked)
             .context("not valid JSON - is this an MGT2 save?")?;
         if root.get("globals_long").is_none() || root.get("globals_int").is_none() {
             return Err(anyhow!("missing globals arrays - unsupported save"));
@@ -227,6 +229,8 @@ impl Save {
             snapshot(&self.path, "save").context("making pre-save snapshot")?;
         }
         let out = serialize(&self.root)?;
+        // Redundancy: only replace the real file if what we are about to write can be read back.
+        Self::parse(&out).context("internal check failed - refusing to overwrite your save")?;
         atomic_write(&self.path, out.as_bytes())?;
         self.dirty = false;
         Ok(backup_dir(&self.path))
@@ -247,14 +251,82 @@ fn serialize(root: &Value) -> Result<String> {
         out.push('\n');
     }
     out.push('}');
-    Ok(out)
+    Ok(unmask_non_finite(out))
 }
 
-fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
+const NAN_MASK: &str = "\"@@NaN@@\"";
+const INF_MASK: &str = "\"@@Inf@@\"";
+const NEG_INF_MASK: &str = "\"@@-Inf@@\"";
+
+/// The game's own JSON writer can emit bare NaN / Infinity values, which strict JSON parsers
+/// reject. Swap them for sentinel strings before parsing (outside of quoted text only) and
+/// swap them back when writing, so such saves load and round-trip unchanged.
+fn mask_non_finite(text: &str) -> Cow<'_, str> {
+    if !(text.contains("NaN") || text.contains("Infinity")) {
+        return Cow::Borrowed(text);
+    }
+    let bytes = text.as_bytes();
+    let mut out = String::with_capacity(text.len() + 64);
+    let (mut i, mut last, mut in_str) = (0usize, 0usize, false);
+    while i < bytes.len() {
+        let b = bytes[i];
+        if in_str {
+            if b == b'\\' {
+                i = (i + 2).min(bytes.len());
+                continue;
+            }
+            if b == b'"' {
+                in_str = false;
+            }
+            i += 1;
+            continue;
+        }
+        let rest = &bytes[i..];
+        if b == b'"' {
+            in_str = true;
+            i += 1;
+        } else if b == b'-' && rest.starts_with(b"-Infinity") {
+            out.push_str(&text[last..i]);
+            out.push_str(NEG_INF_MASK);
+            i += 9;
+            last = i;
+        } else if b == b'I' && rest.starts_with(b"Infinity") {
+            out.push_str(&text[last..i]);
+            out.push_str(INF_MASK);
+            i += 8;
+            last = i;
+        } else if b == b'N' && rest.starts_with(b"NaN") {
+            out.push_str(&text[last..i]);
+            out.push_str(NAN_MASK);
+            i += 3;
+            last = i;
+        } else {
+            i += 1;
+        }
+    }
+    out.push_str(&text[last..]);
+    Cow::Owned(out)
+}
+
+fn unmask_non_finite(s: String) -> String {
+    if !s.contains("@@") {
+        return s;
+    }
+    s.replace(NAN_MASK, "NaN")
+        .replace(NEG_INF_MASK, "-Infinity")
+        .replace(INF_MASK, "Infinity")
+}
+
+pub(crate) fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
     let mut tmp = path.as_os_str().to_owned();
     tmp.push(".tmp");
     let tmp = PathBuf::from(tmp);
-    fs::write(&tmp, bytes).context("writing temp file")?;
+    {
+        use std::io::Write;
+        let mut f = fs::File::create(&tmp).context("creating temp file")?;
+        f.write_all(bytes).context("writing temp file")?;
+        f.sync_all().context("flushing temp file")?;
+    }
     fs::rename(&tmp, path).context("replacing save file")?;
     Ok(())
 }
@@ -440,4 +512,34 @@ pub fn delete_all_backups() -> Result<()> {
         fs::remove_dir_all(&dir).context("deleting the backup folder")?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn non_finite_values_round_trip() -> Result<()> {
+        let text = r#"{"x":{"value":[1.5,NaN,-Infinity,Infinity,"NaN stays text"]}}"#;
+        let masked = mask_non_finite(text);
+        let v: Value = serde_json::from_str(&masked)?;
+        let out = unmask_non_finite(serde_json::to_string(&v)?);
+        assert!(out.contains(",NaN,"));
+        assert!(out.contains("-Infinity"));
+        assert!(out.contains("\"NaN stays text\""));
+        assert!(!out.contains("@@"));
+        Ok(())
+    }
+
+    #[test]
+    fn plain_json_is_left_alone() {
+        let text = r#"{"a":[1,2,3]}"#;
+        assert!(matches!(mask_non_finite(text), Cow::Borrowed(_)));
+    }
+
+    #[test]
+    fn time_formatting_is_sane() {
+        assert_eq!(fmt_time(0), "1970-01-01 00:00:00 UTC");
+        assert_eq!(fmt_time(86_400), "1970-01-02 00:00:00 UTC");
+    }
 }
