@@ -20,7 +20,6 @@
 |                                                     |
 '-----------------------------------------------------'
 ```
-# MGT2 Save Editor (uno
 # MGT2 Save Editor (unofficial, fan-made)
 
 A free, open-source editor for the save files of **Mad Games Tycoon 2** (MGT2), made by a fan.
